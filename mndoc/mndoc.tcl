@@ -1642,6 +1642,11 @@ set HELP [string map [list "\n    " "\n"] {
 #' test();
 #' ```
 #' 
+#' For offline highlighting of Python and R fences, copy `examples/mndoc-lite.js`
+#' beside the output HTML and pass `--javascript mndoc-lite.js`. Keep the two
+#' files together. The browser colors keywords, strings, comments and numbers.
+#' Other languages and unmarked code blocks are left alone.
+#'
 #' <a name="equations">**Equations**</a>
 #'
 #' Since version 0.9.0 as well LaTeX equations can be embedded into Markdown
