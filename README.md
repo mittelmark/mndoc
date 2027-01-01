@@ -117,6 +117,17 @@ An example using syntax highlighting can be seen here (seems not to work in prev
 * [hilight.md](https://github.com/mittelmark/mndoc/blob/main/examples/hilight.md)
 * [hilight.html](http://htmlpreview.github.io/?https://github.com/mittelmark/mndoc/blob/main/examples/hilight.html).
 
+For offline Python and R highlighting, keep [mndoc-lite.js](examples/mndoc-lite.js)
+beside the output HTML and use the existing JavaScript option:
+
+    mndoc examples/lite.md examples/lite.html --javascript mndoc-lite.js
+
+This optional script colors keywords, strings, comments and common numbers in
+marked code fences. It leaves plain blocks and other languages alone. It is a
+small lexer, not a parser: Python f-strings are colored as a single string.
+The script path is relative to the HTML page. Include the script when sharing
+the page. Browser printing supports the colors; WeasyPrint does not run scripts.
+
 An example using equation embedding can be seen here (seems not to work in preview mode):
 
 * [equations.md](https://github.com/mittelmark/mndoc/blob/main/examples/equations.md)
