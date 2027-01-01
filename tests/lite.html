@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>mndoc-lite browser tests</title>
+<script src="../examples/mndoc-lite.js"></script>
+<h1>mndoc-lite browser tests</h1>
+<pre class="code"><code class="python">if x &lt; 1: print("yes")</code></pre>
+<pre class="code"><code class="r">f &lt;- function() TRUE</code></pre>
+<pre><code class="python"><b>if</b></code></pre>
+<ol></ol>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const list = document.querySelector("ol");
+    let failed = 0;
+    function check(name, ok) {
+        const item = document.createElement("li");
+        item.textContent = (ok ? "PASS " : "FAIL ") + name;
+        if (!ok) failed++;
+        list.append(item);
+    }
+    const [py, r, marked] = document.querySelectorAll("code");
+    check("automatic Python", py.querySelector(".mndoc-keyword")?.textContent === "if");
+    check("automatic R", r.querySelector(".mndoc-keyword")?.textContent === "function");
+    check("existing markup", !!marked.querySelector("b"));
+    const initial = py.innerHTML;
+    window.mndocHighlight(py);
+    check("no double highlighting", initial === py.innerHTML);
+
+    function sample(lang, source, kind, expected) {
+        const code = document.createElement("code");
+        code.className = lang;
+        code.textContent = source;
+        window.mndocHighlight(code);
+        const got = Array.from(code.querySelectorAll(".mndoc-" + kind), n => n.textContent);
+        check(lang + " / " + kind + " / " + source.slice(0, 32),
+            source === code.textContent && JSON.stringify(got) === JSON.stringify(expected)
+            && !code.querySelector(":not(span)"));
+    }
+    sample("python", 's = "# if" # "else"', "comment", ['# "else"']);
+    sample("python", "x = 'it\\'s # ok' # end", "string", ["'it\\'s # ok'"]);
+    sample("python", '"""hi\n# if\n""" if True', "keyword", ["if", "True"]);
+    sample("py", "if中文 = '雪' # 夜", "keyword", []);
+    sample("language-python", 'print(f"结果 {a}")', "string", ['f"结果 {a}"']);
+    sample("python", '"<b>&</b>" < 1', "string", ['"<b>&</b>"']);
+    sample("python", "if False:\n  s='open\nelse: pass", "keyword", ["if","False","else","pass"]);
+    sample("python", "n = 4.2e-6 + .3", "number", ["4.2e-6",".3"]);
+    sample("r", 'paste("#", x) # 注释', "comment", ["# 注释"]);
+    sample("R", "if.ok <- function(数据) NA_real_", "keyword", ["function","NA_real_"]);
+    sample("language-r", "`if` <- TRUE", "keyword", ["TRUE"]);
+    sample("r", 'x <- c(12L, 1e+7, 2i)', "number", ["12L","1e+7","2i"]);
+    sample("r", 'x <- "a\\"#b"', "string", ['"a\\"#b"']);
+    sample("r", "return <- NULL", "keyword", ["NULL"]);
+    sample("r", 'x <- r"-(say "hi" # ok)-" # end', "comment", ["# end"]);
+    sample("python", "n = 0xFE + 0b110", "number", ["0xFE", "0b110"]);
+    sample("r", "n <- 0xFFL", "number", ["0xFFL"]);
+    sample("tcl", "if # data", "keyword", []);
+    sample("", 'return "ok"', "string", []);
+    sample("python hljs", "if value", "keyword", []);
+    sample("python", "", "number", []);
+    document.title = failed ? failed + " failed" : list.children.length + " passed";
+    document.querySelector("h1").textContent = document.title;
+});
+</script>
